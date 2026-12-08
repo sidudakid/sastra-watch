@@ -1,3 +1,4 @@
+#include "../include/border.h"
 #include "ctype.h"
 #include <ctype.h>
 #include <dirent.h>
@@ -26,36 +27,44 @@ int main() {
   struct dirent *entry;
   struct stat info;
   char full_path[1024];
-  printf("PID         Name        PPid        UID\n");
+  print_header();
   char buffer[1024];
   char line[256];
   char name[256] = "Unkown Service";
+  unsigned int pid;
   unsigned int ppid;
   unsigned int uid;
   while ((entry = readdir(dir)) != NULL) {
     // if (isdigit((unsigned char)entry->d_name[0])) {
-    if (is_all_digits(entry->d_name)) {
-      printf("%s        ", entry->d_name);
-      snprintf(buffer, sizeof(buffer), "%s/%s/status", path, entry->d_name);
-      FILE *status_file = fopen(buffer, "r");
-      if (status_file == NULL) {
-        perror("error");
-      }
-      while (fgets(line, sizeof(line), status_file)) {
+    if (!is_all_digits(entry->d_name))
+      continue;
 
-        if (sscanf(line, "Name: %255[^\n]", name) == 1) {
-          continue;
-        }
-        if (sscanf(line, "PPid: %u", &ppid) == 1) {
-          continue;
-        }
-        if (sscanf(line, "Uid: %u", &uid) == 1) {
-          break;
-        }
-      }
-      fclose(status_file);
-      printf("%s        %u       %u \n", name, ppid, uid);
+    snprintf(buffer, sizeof(buffer), "%s/%s/status", path, entry->d_name);
+    FILE *status_file = fopen(buffer, "r");
+    if (status_file == NULL) {
+      perror("error");
+      continue;
     }
+    while (fgets(line, sizeof(line), status_file)) {
+
+      if (sscanf(line, "Name: %255[^\n]", name) == 1) {
+        continue;
+      }
+      if (sscanf(line, "Pid: %u", &pid) == 1) {
+        continue;
+      }
+      if (sscanf(line, "PPid: %u", &ppid) == 1) {
+        continue;
+      }
+      if (sscanf(line, "Uid: %u", &uid) == 1) {
+        break;
+      }
+    }
+    fclose(status_file);
+
+    print_row(name, pid, uid, ppid);
   }
+
   closedir(dir);
+  print_border();
 }
