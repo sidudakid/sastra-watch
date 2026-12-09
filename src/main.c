@@ -1,4 +1,5 @@
 #include "../include/border.h"
+#include "../include/secrets.h"
 #include "ctype.h"
 #include <ctype.h>
 #include <dirent.h>
