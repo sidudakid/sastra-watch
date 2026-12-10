@@ -68,4 +68,5 @@ int main() {
 
   closedir(dir);
   print_border();
+  files_to_check();
 }
